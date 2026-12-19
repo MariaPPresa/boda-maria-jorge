@@ -106,6 +106,15 @@
                 <option value="no">Lo siento, no podré asistir</option>
             </select>
             <textarea name="alergias" placeholder="Alergias o intolerancias alimentarias" rows="2"></textarea>
+            <select name="acompanante" id="rsvp-acompanante" required>
+                <option value="" disabled selected>¿Vendrás con acompañante?</option>
+                <option value="si">Sí</option>
+                <option value="no">No</option>
+            </select>
+            <div class="rsvp-companion" id="rsvp-companion" hidden>
+                <input type="text" name="nombre_acompanante" placeholder="Nombre completo del acompañante" disabled>
+                <textarea name="alergias_acompanante" placeholder="Alergias o intolerancias del acompañante" rows="2" disabled></textarea>
+            </div>
             <textarea name="mensaje" placeholder="Mensaje para los novios" rows="3"></textarea>
             <button type="submit">Enviar confirmación</button>
             <p class="form-status" id="form-status"></p>
@@ -307,6 +316,18 @@
         });
 
         // RSVP form
+        var companionSelect = document.getElementById('rsvp-acompanante');
+        var companionFields = document.getElementById('rsvp-companion');
+        function updateCompanion() {
+            var show = companionSelect.value === 'si';
+            companionFields.hidden = !show;
+            companionFields.querySelectorAll('input, textarea').forEach(function(field) {
+                field.disabled = !show;
+            });
+            companionFields.querySelector('input').required = show;
+        }
+        companionSelect.addEventListener('change', updateCompanion);
+
         document.getElementById('rsvp-form').addEventListener('submit', function(e) {
             e.preventDefault();
             const btn = this.querySelector('button');
@@ -321,6 +342,7 @@
                 status.textContent = '¡Gracias! Tu confirmación ha sido enviada 💛';
                 status.className = 'form-status success';
                 this.reset();
+                updateCompanion();
             }).catch(() => {
                 status.textContent = 'Hubo un error. Inténtalo de nuevo.';
                 status.className = 'form-status error';

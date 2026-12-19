@@ -338,6 +338,16 @@ body {
     transition: border-color 0.3s;
 }
 
+.rsvp-companion {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.rsvp-companion[hidden] {
+    display: none;
+}
+
 .rsvp-form input:focus,
 .rsvp-form select:focus,
 .rsvp-form textarea:focus {
