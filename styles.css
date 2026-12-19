@@ -103,6 +103,7 @@ body {
 
 .hero-date {
     font-size: 1.1rem;
+    font-weight: 600;
     letter-spacing: 6px;
     color: var(--gold);
     margin-bottom: 1rem;
