@@ -335,7 +335,7 @@
             btn.disabled = true;
             btn.textContent = 'Enviando...';
             const data = Object.fromEntries(new FormData(this));
-            fetch('https://script.google.com/macros/s/AKfycbzkj6c7XfWY8Ex1-9-bM6_R2iy8cKDuh1PyRN3BjrncdlZc-0iN4zkYC8SgckB5l-fP/exec', {
+            fetch('https://script.google.com/macros/s/AKfycbwdOwNFYq3grejHBVr2ACKQDti6x6-Hn1W_NPRfrlzfejvl27ElW-07aqZLhQGzBazt/exec', {
                 method: 'POST',
                 body: JSON.stringify(data)
             }).then(() => {
