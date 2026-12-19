@@ -158,6 +158,104 @@
         updateCountdown();
         setInterval(updateCountdown, 1000);
 
+        // Botellas de champán y corazones al hacer scroll
+        (function() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            var canvas = document.createElement('canvas');
+            canvas.className = 'celebration-canvas';
+            document.body.appendChild(canvas);
+            var ctx = canvas.getContext('2d');
+            var COLORS = ['#d4707a', '#e8919a', '#f2c94c', '#5b8bd9', '#8fae8b'];
+            var particles = [];
+            var running = false;
+            var lastBurst = 0;
+
+            function resize() {
+                var dpr = window.devicePixelRatio || 1;
+                canvas.width = window.innerWidth * dpr;
+                canvas.height = window.innerHeight * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            function rand(min, max) { return min + Math.random() * (max - min); }
+
+            var BUBBLES = ['#f2c94c', '#f7e3a1', '#fff6d5'];
+
+            function champagne() {
+                var x = rand(0.1, 0.8) * window.innerWidth;
+                var y = rand(0.55, 0.8) * window.innerHeight;
+                particles.push({ type: 'bottle', x: x, y: y, vx: 0, vy: -0.3, life: 1, decay: 0.012, size: 40 });
+                // Burbujas que salen del cuello de la botella
+                for (var i = 0; i < 35; i++) {
+                    var angle = rand(-Math.PI * 0.45, -Math.PI * 0.15);
+                    var speed = rand(2, 6);
+                    particles.push({ type: 'spark', x: x + 30, y: y - 30, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, decay: rand(0.012, 0.02), color: BUBBLES[Math.floor(Math.random() * BUBBLES.length)], size: rand(1.5, 3.5) });
+                }
+            }
+
+            function hearts() {
+                for (var i = 0; i < 4; i++) {
+                    particles.push({ type: 'heart', x: rand(0.05, 0.95) * window.innerWidth, y: window.innerHeight + 20, vx: rand(-0.4, 0.4), vy: rand(-2.5, -1.5), life: 1, decay: rand(0.005, 0.008), color: COLORS[Math.floor(Math.random() * 2)], size: rand(10, 18) });
+                }
+            }
+
+            function drawHeart(p) {
+                var s = p.size;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y + s * 0.3);
+                ctx.bezierCurveTo(p.x, p.y, p.x - s * 0.5, p.y, p.x - s * 0.5, p.y + s * 0.3);
+                ctx.bezierCurveTo(p.x - s * 0.5, p.y + s * 0.6, p.x, p.y + s * 0.8, p.x, p.y + s);
+                ctx.bezierCurveTo(p.x, p.y + s * 0.8, p.x + s * 0.5, p.y + s * 0.6, p.x + s * 0.5, p.y + s * 0.3);
+                ctx.bezierCurveTo(p.x + s * 0.5, p.y, p.x, p.y, p.x, p.y + s * 0.3);
+                ctx.fill();
+            }
+
+            function tick() {
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                particles = particles.filter(function(p) { return p.life > 0; });
+                particles.forEach(function(p) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.type === 'spark') { p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.05; }
+                    p.life -= p.decay;
+                    ctx.globalAlpha = Math.max(p.life, 0);
+                    ctx.fillStyle = p.color;
+                    if (p.type === 'heart') {
+                        drawHeart(p);
+                    } else if (p.type === 'bottle') {
+                        ctx.font = p.size + 'px serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('🍾', p.x, p.y);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+                ctx.globalAlpha = 1;
+                if (particles.length) {
+                    requestAnimationFrame(tick);
+                } else {
+                    running = false;
+                }
+            }
+
+            window.addEventListener('scroll', function() {
+                var now = Date.now();
+                if (now - lastBurst < 600) return;
+                lastBurst = now;
+                if (Math.random() < 0.5) { champagne(); } else { hearts(); }
+                if (!running) {
+                    running = true;
+                    requestAnimationFrame(tick);
+                }
+            }, { passive: true });
+        })();
+
         // Songs
         var SONGS_URL = 'https://script.google.com/macros/s/AKfycbzuBilSuG6uDhvI7PUMsd-kSXqSBA9FPRYo2ZOHJq5v6klzmMsuogqVTRJkLneHAoE/exec';
 
